@@ -1,0 +1,20 @@
+[
+    {
+        "timestamp": "2023-11-13T12:05:00Z",
+        "serviceName": "auth-service",
+        "hostId": "host-A",
+        "logMessage": "Login initiated"
+    },
+    {
+        "timestamp": "2023-11-13T12:15:00Z",
+        "serviceName": "auth-service",
+        "hostId": "host-B",
+        "logMessage": "Token verified"
+    },
+    {
+        "timestamp": "2023-11-13T12:25:00Z",
+        "serviceName": "payment-service",
+        "hostId": "host-A",
+        "logMessage": "Payment processed"
+    }
+]
