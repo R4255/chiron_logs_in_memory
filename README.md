@@ -25,12 +25,12 @@ Build an application that stores logs in-memory and supports continuous log inge
 
 ## Assumptions
 1. **Memory Limitations**: Given the problem is restricted to in-memory, we assume the machine hosting this Node has enough RAM to hold the log entries for however long the system runs.
-2. **Concurrent Safety**: `asyncio.Lock` is used during both log ingestions (appends) and queries (reads) to ensure strict concurrency isolation. While Python's `asyncio` runs on a single thread and operations like `append()` do not yield control back to the event loop, explicitly acquiring an `asyncio.Lock` guarantees atomicity and shows an intentional, thread-safe architectural design that prevents data corruption or dirty reads.
 
 ## Design & Architectural Decisions
 1. **Framework Choice**: FastAPI due to it being inherently async, fast, highly readable, and providing free input validations using `Pydantic`.
 2. **Indexing**: Instead of pushing to a single global flat structure causing an `O(total_logs)` brute search everywhere, the `InMemoryLogDB` splits into multiple Python default-dictionaries caching logs via `services` alone, `hosts` alone, and combinational `(service, host)` tuples immediately. 
 3. **Threading Model**: Python Asyncio event loop single-thread concurrency.
+4. **Concurrent Safety**: `asyncio.Lock` is used during both log ingestions (appends) and queries (reads) to ensure strict concurrency isolation. While Python's `asyncio` runs on a single thread and operations like `append()` do not yield control back to the event loop, explicitly acquiring an `asyncio.Lock` guarantees atomicity and shows an intentional, thread-safe architectural design that prevents data corruption or dirty reads.
 
 ## Running the Application
 **Requirements:** Python 3.9+ 
