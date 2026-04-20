@@ -6,4 +6,4 @@ httpx
 anyio
 pytest-anyio
 requests
-
+aiorwlock

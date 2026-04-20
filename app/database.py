@@ -1,4 +1,5 @@
 import asyncio
+import aiorwlock
 from typing import List, Optional
 from datetime import datetime
 from collections import defaultdict
@@ -12,12 +13,12 @@ class InMemoryLogDB:
         self._by_host = defaultdict(list)
         self._by_service_host = defaultdict(list)
         
-        # Asyncio lock ensures that the append/read happens atomically,
-        # which supports correct concurrent log ingestion and queries.
-        self._lock = asyncio.Lock()
+        # Use an RWLock to allow multiple concurrent readers but exclusive writers
+        self._lock = aiorwlock.RWLock()
 
     async def add_log(self, log: LogEntry):
-        async with self._lock:
+        # The writer lock ensures NO ONE can read or write while we are appending
+        async with self._lock.writer:
             # We add the log to the indexes needed for our queries.
             # Append operations in Python are generally fast, O(1).
             self._by_service[log.serviceName].append(log)
@@ -32,7 +33,9 @@ class InMemoryLogDB:
         host_id: Optional[str] = None
     ) -> List[LogEntry]:
         
-        async with self._lock:
+        # The reader lock allows an unlimited number of concurrent reads!
+        # It only blocks if a writer is currently holding the writer lock.
+        async with self._lock.reader:
             # Select the most restrictive subset based on given index keys
             if service_name and host_id:
                 target_logs = self._by_service_host.get((service_name, host_id), [])
